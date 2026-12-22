@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engranajeen Simuladorea - 2. DBH Teknologia</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #ea580c;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --orange: #d97706;
+      --orange-bg: #fef3c7;
+      --blue-bg: #dbeafe;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.92;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-blue { background: var(--primary); }
+    .dot-orange { background: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-preset {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+
+    .btn-preset:hover {
+      background: #e2e8f0;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .badge-blue {
+      background: var(--blue-bg);
+      color: var(--primary-dark);
+    }
+
+    .badge-orange {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .badge-gray {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    input[type="range"].orange-slider {
+      accent-color: var(--accent);
+    }
+
+    .result-box {
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 2px solid transparent;
+    }
+
+    .result-biderkatzailea {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .result-murriztailea {
+      background: var(--orange-bg);
+      border-color: var(--orange);
+      color: #78350f;
+    }
+
+    .result-berdina {
+      background: var(--blue-bg);
+      border-color: var(--primary);
+      color: #1e3a8a;
+    }
+
+    .result-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+    }
+
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .formula-row:last-child {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .info-box strong {
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Engranajeen Simuladorea</h1>
+      <p>2. DBH – Teknologia eta Digitalizazioa: Ikasi transmisio-erlazioa, biderkatzailea eta murriztailea</p>
+    </header>
+
+    <div class="grid">
+      <!-- Ezkerreko zutabea: Simulazioa -->
+      <div class="card">
+        <div class="canvas-wrapper">
+          <canvas id="gearCanvas" width="640" height="380"></canvas>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot dot-blue"></span>
+            <span>Engranaje eragilea (Z₁) – Motorra</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot dot-orange"></span>
+            <span>Engranaje eragina (Z₂) – Irteera</span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 14px;">
+          <button id="toggleBtn" class="btn-primary">⏸ Gelditu</button>
+          <button id="dirBtn" class="btn-secondary">⇄ Norabidea aldatu</button>
+        </div>
+
+        <div style="text-align: center;">
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;">
+            Adibide azkarrak:
+          </div>
+          <div class="btn-row">
+            <button class="btn-preset" onclick="setPreset(24, 12)">Biderkatzailea (24 → 12)</button>
+            <button class="btn-preset" onclick="setPreset(12, 24)">Murriztailea (12 → 24)</button>
+            <button class="btn-preset" onclick="setPreset(16, 16)">Berdina (16 → 16)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eskuineko zutabea: Kontrolak eta emaitzak -->
+      <div class="card">
+        <div id="typeBox" class="result-box result-berdina">
+          <div id="typeTitle" class="result-title">Sistema berdina (i = 1)</div>
+          <div id="typeDesc" style="font-size: 0.93rem;">Bi engranajeek abiadura berean biratzen dute.</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="z1Slider">Eragilearen hortz kopurua (Z₁)</label>
+            <span id="z1Val" class="badge badge-blue">20 hortz</span>
+          </div>
+          <input id="z1Slider" type="range" min="8" max="36" step="1" value="20">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="z2Slider">Eraginaren hortz kopurua (Z₂)</label>
+            <span id="z2Val" class="badge badge-orange">10 hortz</span>
+          </div>
+          <input id="z2Slider" class="orange-slider" type="range" min="8" max="36" step="1" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="n1Slider">Sarrerako abiadura (N₁)</label>
+            <span id="n1Val" class="badge badge-gray">60 bira/min (RPM)</span>
+          </div>
+          <input id="n1Slider" type="range" min="10" max="120" step="5" value="60">
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-row">
+            <span>Transmisio-erlazioa (i = Z₂ / Z₁)</span>
+            <span id="ratioVal" class="mono">0.50</span>
+          </div>
+          <div class="formula-row">
+            <span>Irteerako abiadura (N₂)</span>
+            <span id="n2Val" class="mono">120.0 RPM</span>
+          </div>
+          <div class="formula-row">
+            <span>Biraketa norabidea</span>
+            <span id="dirText" style="font-weight: 700;">Kontrakoa</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Gogoratu erraz:</strong><br>
+          • <strong>Biderkatzailea:</strong> Z₁ &gt; Z₂ bada, irteera <em>azkarrago</em> doa (bizikletako martxa gogorrak bezala).<br>
+          • <strong>Murriztailea:</strong> Z₁ &lt; Z₂ bada, irteera <em>astiroago</em> doa baina <em>indar handiagoarekin</em> (aldapa igotzeko martxa bezala).
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      2. DBH Teknologia eta Digitalizazioa • Engranajeen transmisio-simuladorea
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gearCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const z1Slider = document.getElementById('z1Slider');
+    const z2Slider = document.getElementById('z2Slider');
+    const n1Slider = document.getElementById('n1Slider');
+
+    const z1Val = document.getElementById('z1Val');
+    const z2Val = document.getElementById('z2Val');
+    const n1Val = document.getElementById('n1Val');
+    const ratioVal = document.getElementById('ratioVal');
+    const n2Val = document.getElementById('n2Val');
+    const dirText = document.getElementById('dirText');
+
+    const typeBox = document.getElementById('typeBox');
+    const typeTitle = document.getElementById('typeTitle');
+    const typeDesc = document.getElementById('typeDesc');
+
+    const toggleBtn = document.getElementById('toggleBtn');
+    const dirBtn = document.getElementById('dirBtn');
+
+    let isRunning = true;
+    let direction = 1; // 1 = erlojuaren orratzen alde, -1 = aurka
+    let angle1 = 0;
+    let lastTime = performance.now();
+
+    function getParams() {
+      const z1 = parseInt(z1Slider.value, 10);
+      const z2 = parseInt(z2Slider.value, 10);
+      const n1 = parseInt(n1Slider.value, 10);
+      const ratio = z2 / z1; // i = Z2 / Z1
+      const n2 = n1 * (z1 / z2);
+      return { z1, z2, n1, ratio, n2 };
+    }
+
+    function updateUI() {
+      const { z1, z2, n1, ratio, n2 } = getParams();
+
+      z1Val.textContent = `${z1} hortz`;
+      z2Val.textContent = `${z2} hortz`;
+      n1Val.textContent = `${n1} bira/min (RPM)`;
+      ratioVal.textContent = ratio.toFixed(2);
+      n2Val.textContent = `${n2.toFixed(1)} RPM`;
+      dirText.textContent = 'Kontrakoa';
+
+      typeBox.className = 'result-box';
+      if (z1 > z2) {
+        typeBox.classList.add('result-biderkatzailea');
+        typeTitle.textContent = 'Abiadura biderkatzailea';
+        typeDesc.textContent = `Eraginak (Z₂) eragileak (Z₁) baino ${(z1 / z2).toFixed(2)} aldiz azkarrago biratzen du.`;
+      } else if (z1 < z2) {
+        typeBox.classList.add('result-murriztailea');
+        typeTitle.textContent = 'Abiadura murriztailea';
+        typeDesc.textContent = `Eragina (Z₂) astiroago doa, baina indar (momentu) handiagoarekin.`;
+      } else {
+        typeBox.classList.add('result-berdina');
+        typeTitle.textContent = 'Abiadura berdina';
+        typeDesc.textContent = 'Bi engranajeek abiadura berean biratzen dute (norabidea soilik aldatzen da).';
+      }
+    }
+
+    function drawGear(cx, cy, teeth, moduleSize, angle, color, darkColor, label) {
+      const pitchRadius = (teeth * moduleSize) / 2;
+      const outerRadius = pitchRadius + moduleSize * 0.8;
+      const innerRadius = pitchRadius - moduleSize * 1.05;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      // Hortzak marraztu
+      ctx.beginPath();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.2;
+        const a2 = a0 + step * 0.32;
+        const a3 = a0 + step * 0.68;
+        const a4 = a0 + step * 0.8;
+
+        const p0x = Math.cos(a0) * innerRadius;
+        const p0y = Math.sin(a0) * innerRadius;
+        const p1x = Math.cos(a1) * innerRadius;
+        const p1y = Math.sin(a1) * innerRadius;
+        const p2x = Math.cos(a2) * outerRadius;
+        const p2y = Math.sin(a2) * outerRadius;
+        const p3x = Math.cos(a3) * outerRadius;
+        const p3y = Math.sin(a3) * outerRadius;
+        const p4x = Math.cos(a4) * innerRadius;
+        const p4y = Math.sin(a4) * innerRadius;
+
+        if (i === 0) ctx.moveTo(p0x, p0y);
+        else ctx.lineTo(p0x, p0y);
+        ctx.lineTo(p1x, p1y);
+        ctx.lineTo(p2x, p2y);
+        ctx.lineTo(p3x, p3y);
+        ctx.lineTo(p4x, p4y);
+      }
+      ctx.closePath();
+
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = darkColor;
+      ctx.stroke();
+
+      // Barruko zirkulua eta biraketa-marka
+      const holeRadius = Math.max(8, innerRadius * 0.25);
+      const spokeOffset = (innerRadius + holeRadius) / 2;
+
+      // Biraketa-marra (ikusteko nola biratzen duen)
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(innerRadius * 0.82, 0);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.stroke();
+
+      // Puntu zuri bat ertzean erreferentzia gisa
+      ctx.beginPath();
+      ctx.arc(spokeOffset, 0, Math.max(4, moduleSize * 0.55), 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Ardatza
+      ctx.beginPath();
+      ctx.arc(0, 0, holeRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = darkColor;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Etiketa finkoa engranajearen azpian
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, cy + outerRadius + 22);
+    }
+
+    function drawArrow(cx, cy, radius, cw, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+
+      // Goi-ezkerretik (-135°) goi-eskuinera (-45°) doan arkua
+      const start = -Math.PI * 0.75;
+      const end = -Math.PI * 0.25;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, start, end);
+      ctx.stroke();
+
+      // Geziaren punta eta tangentearen noranzkoa
+      const tipAngle = cw ? end : start;
+      const tx = cx + Math.cos(tipAngle) * radius;
+      const ty = cy + Math.sin(tipAngle) * radius;
+
+      // cw=true: erlojuaren alde (eskuinera) -> tangentea tipAngle + 90°
+      // cw=false: erlojuaren aurka (ezkerrera) -> tangentea tipAngle - 90°
+      const tangent = cw ? tipAngle + Math.PI / 2 : tipAngle - Math.PI / 2;
+
+      const size = 9;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - size * Math.cos(tangent - 0.5), ty - size * Math.sin(tangent - 0.5));
+      ctx.lineTo(tx - size * Math.cos(tangent + 0.5), ty - size * Math.sin(tangent + 0.5));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function render(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      const { z1, z2, n1, n2 } = getParams();
+
+      if (isRunning) {
+        const omega1 = (n1 / 60) * Math.PI * 2 * direction;
+        angle1 += omega1 * dt;
+      }
+
+      // Engranajeen arteko lerrokatzea
+      const angle2 = -angle1 * (z1 / z2) + Math.PI / z2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Modulua kalkulatu bi engranajeak pantailan ondo sartzeko
+      const totalTeeth = z1 + z2;
+      const maxModuleByWidth = (canvas.width - 110) / (totalTeeth * 0.5 + 4);
+      const maxTeeth = Math.max(z1, z2);
+      const maxModuleByHeight = (canvas.height - 105) / (maxTeeth * 0.5 + 3);
+      const moduleSize = Math.min(11, maxModuleByWidth, maxModuleByHeight);
+
+      const r1 = (z1 * moduleSize) / 2;
+      const r2 = (z2 * moduleSize) / 2;
+      const centerDistance = r1 + r2;
+
+      const startX = (canvas.width - centerDistance) / 2;
+      const cy = canvas.height / 2 - 8;
+
+      const x1 = startX;
+      const x2 = startX + centerDistance;
+
+      // Ardatzen arteko distantzia marra
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, cy);
+      ctx.lineTo(x2, cy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Marraztu bi engranajeak
+      drawGear(x1, cy, z1, moduleSize, angle1, '#3b82f6', '#1d4ed8', `Z₁ = ${z1} | ${n1} RPM`);
+      drawGear(x2, cy, z2, moduleSize, angle2, '#f97316', '#c2410c', `Z₂ = ${z2} | ${n2.toFixed(1)} RPM`);
+
+      // Norabide geziak
+      // Z1: direction > 0 bada, erlojuaren orratzen alde (cw = true)
+      drawArrow(x1, cy, r1 + moduleSize + 14, direction > 0, '#1d4ed8');
+      // Z2: kontrako noranzkoan biratzen duenez, direction < 0 bada (cw = true)
+      drawArrow(x2, cy, r2 + moduleSize + 14, direction < 0, '#c2410c');
+
+      requestAnimationFrame(render);
+    }
+
+    function setPreset(z1, z2) {
+      z1Slider.value = z1;
+      z2Slider.value = z2;
+      updateUI();
+    }
+
+    z1Slider.addEventListener('input', updateUI);
+    z2Slider.addEventListener('input', updateUI);
+    n1Slider.addEventListener('input', updateUI);
+
+    toggleBtn.addEventListener('click', () => {
+      isRunning = !isRunning;
+      toggleBtn.textContent = isRunning ? '⏸ Gelditu' : '▶ Martxan jarri';
+    });
+
+    dirBtn.addEventListener('click', () => {
+      direction *= -1;
+    });
+
+    updateUI();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
